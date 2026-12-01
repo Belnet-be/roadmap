@@ -26,7 +26,8 @@ Rails.application.routes.draw do
 
     member do
       put 'update_email_preferences'
-      get 'refresh_token'
+      # Changes the user's API token: never a GET, so a link or image on another site can't do it
+      patch 'refresh_token'
     end
 
     post '/acknowledge_notification', to: 'users#acknowledge_notification'
@@ -426,8 +427,9 @@ Rails.application.routes.draw do
 
     resources :api_clients do
       member do
-        get :email_credentials
-        get :refresh_credentials
+        # Write methods only: these change state or send secrets, so they need a CSRF token
+        post :email_credentials
+        patch :refresh_credentials
       end
     end
   end
