@@ -1,8 +1,39 @@
 <div class="card mb-4" markdown="1">
 
+<div class="card-body" markdown="1">
+
+**Note:** From DMPonline.be belnet_v5.0.0 onwards Belnet will follow its own versioning, but we mention the used DMPRoadmap version.
+
+</div>
+</div>
+
+<div class="card mb-4" markdown="1">
+
 <div class="card-header" markdown="1">
 
-## Release Notes v6.0.0 (23 Nov 2026)
+## Release Notes belnet_v6.0.1 (Planned 3 Dec 2026)
+
+</div>
+<div class="card-body" markdown="1">
+
+### Main goals
+- Resolve critical security issues.
+
+### Functional changes
+- Switch user under ORCID access is no longer supported.
+  - You have to logout and login with other (verified) ORCID user if needed.
+
+### Resolved issues
+- Solved several critical and less critical security issues.
+
+</div>
+</div>
+
+<div class="card mb-4" markdown="1">
+
+<div class="card-header" markdown="1">
+
+## Release Notes belnet_v6.0.0 (23 Nov 2026)
 
 </div>
 <div class="card-body" markdown="1">
@@ -15,6 +46,10 @@
 
 ### Resolved issues
 - Ruby v3.4.13 solved several critical CVEs, not solved in previous used Ruby v3.1.
+- As part of not-released belnet_v5.0.4
+  - Differentiate on editable plan or not when working with templates.
+  - Resolve Firefox issue that give the impression that you can edit a template when not having to rights to do that.
+    - Was never a security issue, the back end validated the rights correctly.
 
 ### Other changes without functional impact
 - Upgrade to latest available DMPRoadmap version: from v5.0.3 to v6.0.2 (Rails 8.1.4 and Ruby 3.4.13).
@@ -26,25 +61,7 @@
 
 <div class="card-header" markdown="1">
 
-## Release Notes v5.0.4 (29 Oct 2026)
-
-</div>
-<div class="card-body" markdown="1">
-
-### Resolved issues
-- Differentiate on editable plan or not when working with templates.
-- Resolve Firefox issue that give the impression that you can edit a template when not having to rights to do that.
-  - Was never a security issue, the back end validated the rights correctly.
-
-
-</div>
-</div>
-
-<div class="card mb-4" markdown="1">
-
-<div class="card-header" markdown="1">
-
-## Release Notes v5.0.3 (15 Oct 2026)
+## Release Notes belnet_v5.0.3 (15 Oct 2026)
 
 </div>
 <div class="card-body" markdown="1">
@@ -70,7 +87,7 @@
 
 <div class="card-header" markdown="1">
 
-## Release Notes v5.0.2 (01 Oct 2026)
+## Release Notes belnet_v5.0.2 (01 Oct 2026)
 
 </div>
 <div class="card-body" markdown="1">
@@ -85,7 +102,7 @@
 
 <div class="card-header" markdown="1">
 
-## Release Notes v5.0.1 (25 Sep 2026)
+## Release Notes belnet_v5.0.1 (25 Sep 2026)
 
 </div>
 <div class="card-body" markdown="1">
@@ -100,12 +117,10 @@
 
 <div class="card-header" markdown="1">
 
-## Release Notes v5.0.0 (24 Sep 2026)
+## Release Notes belnet_v5.0.0 (24 Sep 2026)
 
 </div>
 <div class="card-body" markdown="1">
-
-**Note:** From DMPonline.be v5.0.0 onwards Belnet will follow its own versioning, but we mention the used DMPRoadmap version.
 
 ### Main goals
 - Upgrade foundation to DMPRoadmap version v5.0.2.
