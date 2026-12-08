@@ -469,6 +469,13 @@
         <div class="card-body">
           <p><code>POST {{BASE_URL}}/api/v1/plans</code></p>
           <p><%= _('Expects an RDA Common Standard JSON representation.') %></p>
+          <p><%= _('Who gets the plan:') %></p>
+          <ul>
+            <li><%= _('The :contact becomes the owner when their :mbox is the email address of an existing user of your organisation.') %></li>
+            <li><%= _('The maker then becomes co-owner. The maker is you or, with an API client, the person whose email address is the contact of the API client, if they are a user of its organisation.') %></li>
+            <li><%= _('When the :contact is not such a user, the maker becomes the owner; without a maker account the request is refused. Nobody is invited and no account is created.') %></li>
+            <li><%= _('When the plan is made for someone else, the maker is listed as principal investigator in the :contributor section.') %></li>
+          </ul>
           <p><%= _('Headers') %></p>
           <table class="table table-bordered">
             <thead>
