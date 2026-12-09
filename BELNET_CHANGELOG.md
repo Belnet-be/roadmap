@@ -11,7 +11,7 @@
 
 <div class="card-header" markdown="1">
 
-## Release Notes belnet_v6.0.1 (Planned 3 Dec 2026)
+## Release Notes belnet_v6.0.1 (Planned 10 Dec 2026)
 
 </div>
 <div class="card-body" markdown="1">
@@ -22,6 +22,14 @@
 ### Functional changes
 - Switch user under ORCID access is no longer supported.
   - You have to logout and login with other (verified) ORCID user if needed.
+- Creating a DMP for yourself or colleague via the API (v1) became more strict:
+  - You can only create it for an active registered DMPonline user of your organisation.
+    - So, new users need to register in DMPonline first, before you can create a DMP for them.
+  - Only the `mbox` attribute of the `contact` entity is used to validate this.
+    - So, providing an ORCID ID for the contact has no effect.
+    - The ORCID user just needs to be registered before with a verified email address for your organisation.
+  - If the contact is different from the creator, the creator becomes _Co-owner_ of the DMP with _Principal Investigator_ in the contribution section.
+  - For more details see [API v1](/help-reference-api-v1) section **Creating a Plan**.
 
 ### Resolved issues
 - Solved several critical and less critical security issues.
