@@ -26,10 +26,14 @@ RSpec.describe 'Identities in plans created through the API', type: :request do
     end
   end
 
+  # The contact of a new plan must be a user of the caller's organisation
+  let!(:probe) { create(:user, email: 'probe.contact@institute-a.example') }
+  let!(:other_person) { create(:user, email: 'other.person@institute-a.example') }
+
   # Someone else's private plan, with a contact that has an ORCID iD
   let!(:other_plan) { create(:plan, :creator, template: template) }
   let!(:other_contact) do
-    create(:contributor, plan: other_plan, name: 'Other Person', email: 'other.person@example.org',
+    create(:contributor, plan: other_plan, name: 'Other Person', email: other_person.email,
                          roles_count: 0, data_curation: true)
   end
   let!(:other_orcid) do
@@ -69,7 +73,7 @@ RSpec.describe 'Identities in plans created through the API', type: :request do
   end
 
   it "stores the contact's own ORCID iD and leaves other contributors' iDs alone" do
-    create_plan(contact: { name: 'Probe Contact', mbox: 'probe.contact@example.org',
+    create_plan(contact: { name: 'Probe Contact', mbox: probe.email,
                            contact_id: { type: 'orcid', identifier: 'https://orcid.org/0000-0000-0000-0001' } })
 
     expect(response).to have_http_status(:created)
@@ -78,7 +82,7 @@ RSpec.describe 'Identities in plans created through the API', type: :request do
   end
 
   it 'gives the contact its own record when the ORCID iD is already known' do
-    create_plan(contact: { name: 'Probe Contact', mbox: 'probe.contact@example.org',
+    create_plan(contact: { name: 'Probe Contact', mbox: probe.email,
                            contact_id: { type: 'orcid', identifier: other_orcid.value } })
 
     expect(response).to have_http_status(:created)
@@ -88,8 +92,8 @@ RSpec.describe 'Identities in plans created through the API', type: :request do
     expect(other_orcid.reload.identifiable).to eq(other_contact)
   end
 
-  # The response shows the plan owner (the caller) as "contact" and the submitted contact among
-  # the contributors; that is the existing presenter design.
+  # The response shows the plan owner (the contact's account) as "contact" and the submitted
+  # contact among the contributors; that is the existing presenter design.
   it "uses the submitted details, not another plan's copy, when the email is already known" do
     create_plan(contact: { name: 'Probe Name', mbox: other_contact.email })
 
@@ -105,10 +109,11 @@ RSpec.describe 'Identities in plans created through the API', type: :request do
     ror_org = create(:org, name: 'ROR University')
     ror_id = Identifier.create!(identifier_scheme: ror, value: 'https://ror.org/000000001', identifiable: ror_org)
 
-    create_plan(contact: { name: 'Probe Contact', mbox: 'probe.contact@example.org',
+    create_plan(contact: { name: 'Probe Contact', mbox: probe.email,
                            affiliation: { name: 'Plain University',
                                           affiliation_id: { type: 'ror', identifier: 'https://ror.org/00abcde12' } } })
 
+    expect(response).to have_http_status(:created)
     expect(plain_org.reload.identifiers).to be_empty
     expect(ror_id.reload.identifiable).to eq(ror_org)
   end
@@ -120,7 +125,7 @@ RSpec.describe 'Identities in plans created through the API', type: :request do
     other_plan.update_column(:grant_id, other_grant.id)
 
     grant_id = { type: 'url', identifier: 'https://cordis.europa.eu/project/id/101' }
-    create_plan(contact: { name: 'Probe Contact', mbox: 'probe.contact@example.org' },
+    create_plan(contact: { name: 'Probe Contact', mbox: probe.email },
                 project: [{ title: 'Project', funding: [{ name: funder.name, grant_id: grant_id }] }])
 
     expect(response).to have_http_status(:created)

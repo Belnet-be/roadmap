@@ -2,12 +2,12 @@
 
 require 'rails_helper'
 
-# Who owns a plan created through POST /api/v1/plans. The DMP contact becomes the owner when they
-# are an existing user of the caller's organisation, matched on email address. The maker (the
-# calling user, or the person named as an API client's contact) is then co-owner. When the
-# contact has no account in that organisation the maker owns the plan. A plan made for someone
-# else lists its maker as principal investigator. The DMP contact never picks an account by ORCID
-# iD, never invites anyone and never changes an existing user.
+# Who owns a plan created through POST /api/v1/plans. The DMP contact becomes the owner and must be
+# an active user of the caller's organisation, matched on email address. Otherwise the request is
+# refused and nothing is created. When the contact is someone else, the maker (the calling user,
+# or the person named as an API client's contact) is co-owner and listed as principal
+# investigator. The DMP contact never picks an account by ORCID iD, never invites anyone and never
+# changes an existing user.
 RSpec.describe 'Plan ownership through the API', type: :request do
   let!(:org_a) { create(:org) }
   let!(:org_b) { create(:org) }
@@ -131,30 +131,39 @@ RSpec.describe 'Plan ownership through the API', type: :request do
       expect(investigators).to be_empty
     end
 
-    it 'owns the plan when the contact is a user of another organisation' do
-      create_plan(token: user_token(alice), contact: { name: 'Ben', mbox: ben.email })
+    it 'refuses a contact who is a user of another organisation' do
+      access_token = user_token(alice)
 
-      expect(response).to have_http_status(:created)
-      expect(created_plan.roles.map(&:user)).to eq([alice])
-      expect(creators(created_plan)).to eq([alice])
-      expect(investigators).to eq([alice.email])
+      expect { create_plan(token: access_token, contact: { name: 'Ben', mbox: ben.email }) }
+        .not_to(change { everything_counted })
+      expect(response).to have_http_status(:bad_request)
+      expect(Role.where(user_id: ben.id)).to be_empty
+    end
+
+    it 'refuses a contact without an account, such as a mistyped email address' do
+      access_token = user_token(alice)
+
+      expect { create_plan(token: access_token, contact: { name: 'Carol', mbox: 'carol@institute-a.exampel' }) }
+        .not_to(change { everything_counted })
+      expect(response).to have_http_status(:bad_request)
+      expect(response.body).to include('must be an active user of your organisation')
     end
 
     it "doesn't use an ORCID iD in the contact to pick an account" do
-      create_plan(token: user_token(alice),
-                  contact: { name: 'Someone', mbox: 'someone@example.org',
-                             contact_id: { type: 'orcid', identifier: ben_orcid.value } })
+      access_token = user_token(alice)
 
-      expect(response).to have_http_status(:created)
-      expect(creators(created_plan)).to eq([alice])
-      expect(created_plan.roles.map(&:user)).not_to include(ben)
+      expect do
+        create_plan(token: access_token,
+                    contact: { name: 'Someone', mbox: 'someone@example.org',
+                               contact_id: { type: 'orcid', identifier: ben_orcid.value } })
+      end.not_to(change { everything_counted })
+      expect(response).to have_http_status(:bad_request)
+      expect(Role.where(user_id: ben.id)).to be_empty
     end
 
-    it 'can read back the plan it created' do
+    it 'can read back the plan it created for itself' do
       access_token = user_token(alice)
-      create_plan(token: access_token,
-                  contact: { name: 'Someone', mbox: 'someone@example.org',
-                             contact_id: { type: 'orcid', identifier: ben_orcid.value } })
+      create_plan(token: access_token, contact: { name: 'Alice', mbox: alice.email })
       get "/api/v1/plans/#{created_plan.id}",
           headers: json_headers.merge('Authorization' => "Bearer #{access_token}")
 
@@ -168,22 +177,11 @@ RSpec.describe 'Plan ownership through the API', type: :request do
       # copied the submitted ORCID iD onto the existing account
       expect do
         create_plan(token: access_token,
-                    contact: { name: 'Ben', mbox: ben.email, affiliation: { name: org_b.name },
+                    contact: { name: 'Carol', mbox: carol.email, affiliation: { name: org_a.name },
                                contact_id: { type: 'orcid', identifier: '0000-0000-0000-0001' } })
-      end.not_to(change { ben.reload.identifiers.map(&:value).sort })
-    end
-
-    it "doesn't create or invite an account for an unknown contact" do
-      access_token = user_token(alice)
-      users_before = User.count
-      mails_before = ActionMailer::Base.deliveries.size
-
-      expect { create_plan(token: access_token, contact: { name: 'New person', mbox: 'new.person@example.org' }) }
-        .to change(Plan, :count).by(1)
-      expect(User.count).to eq(users_before)
-      expect(ActionMailer::Base.deliveries.size).to eq(mails_before)
-      expect(creators(created_plan)).to eq([alice])
-      expect(investigators).to eq([alice.email])
+      end.not_to(change { carol.reload.identifiers.map(&:value).sort })
+      expect(response).to have_http_status(:created)
+      expect(creators(created_plan)).to eq([carol])
     end
   end
 
@@ -221,25 +219,29 @@ RSpec.describe 'Plan ownership through the API', type: :request do
       expect(created_plan.roles.map(&:user)).to eq([carol])
     end
 
-    it 'gives the plan to the API client contact when the contact is a user of another organisation' do
-      create_plan(token: client_token(client), contact: { name: 'Ben', mbox: ben.email })
+    it 'lets the API client contact make a plan of their own' do
+      create_plan(token: client_token(client), contact: { name: 'Dave', mbox: dave.email })
 
       expect(response).to have_http_status(:created)
       expect(created_plan.roles.map(&:user)).to eq([dave])
       expect(creators(created_plan)).to eq([dave])
-      expect(investigators).to eq([dave.email])
+      expect(investigators).to be_empty
     end
 
-    it 'gives the plan to the API client contact instead of inviting an unknown contact' do
+    it 'refuses a contact who is a user of another organisation' do
       access_token = client_token(client)
-      users_before = User.count
-      mails_before = ActionMailer::Base.deliveries.size
+
+      expect { create_plan(token: access_token, contact: { name: 'Ben', mbox: ben.email }) }
+        .not_to(change { everything_counted })
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it "refuses a contact without an account and doesn't invite them" do
+      access_token = client_token(client)
 
       expect { create_plan(token: access_token, contact: { name: 'New', mbox: 'new@institute-a.example' }) }
-        .to change(Plan, :count).by(1)
-      expect(User.count).to eq(users_before)
-      expect(ActionMailer::Base.deliveries.size).to eq(mails_before)
-      expect(creators(created_plan)).to eq([dave])
+        .not_to(change { everything_counted })
+      expect(response).to have_http_status(:bad_request)
     end
 
     it 'refuses when neither contact is a user of its organisation' do
@@ -261,8 +263,9 @@ RSpec.describe 'Plan ownership through the API', type: :request do
     it 'never gives the plan to the user whose ID happens to equal the API client ID' do
       same_id_client = create(:api_client, id: ben.id, org: org_a)
 
-      create_plan(token: client_token(same_id_client), contact: { name: 'Nobody', mbox: 'nobody@example.org' })
+      create_plan(token: client_token(same_id_client), contact: { name: 'Carol', mbox: carol.email })
 
+      expect(response).to have_http_status(:created)
       expect(Role.where(user_id: ben.id)).to be_empty
     end
   end

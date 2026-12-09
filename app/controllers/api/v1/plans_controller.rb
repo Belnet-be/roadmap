@@ -37,19 +37,19 @@ module Api
           exists_err = _('Plan already exists. Send an update instead.')
           no_org_err = _("Could not determine ownership of the DMP. Please add an
                           :affiliation to the :contact")
-          no_owner_err = _("The DMP's :contact or the API client's contact must be an existing user " \
-                           "of the API client's organisation")
+          no_owner_err = _("The DMP's :contact must be an active user of your organisation, matched on :mbox")
 
           # Skip if this is an existing DMP. Checked first: the steps below add to the plan
           render_error(errors: exists_err, status: :bad_request) and return unless plan.new_record?
 
-          # The DMP contact owns the plan when they are a user of the caller's organisation and
-          # the maker (see #plan_maker) is then co-owner. Otherwise the maker owns it. The contact
+          # The DMP contact owns the plan and must be an active user of the caller's organisation.
+          # Otherwise the request is refused, so a mistyped contact never leaves a plan behind.
+          # When the contact is someone else, the maker (see #plan_maker) is co-owner. The contact
           # never picks an account by ORCID iD, invites anyone or changes an existing user.
-          maker = plan_maker(client: client)
-          owner = plan_contact_user(client: client, plan: plan) || maker
+          owner = plan_contact_user(client: client, plan: plan)
           render_error(errors: [no_owner_err], status: :bad_request) and return unless owner.present?
 
+          maker = plan_maker(client: client)
           add_maker_as_investigator(plan: plan, client: client, maker: maker)
           plan.org = owner.org if plan.org.blank?
           render_error(errors: no_org_err, status: :bad_request) and return unless plan.org.present?
