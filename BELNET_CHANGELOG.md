@@ -11,7 +11,7 @@
 
 <div class="card-header" markdown="1">
 
-## Release Notes belnet_v6.0.1 (Planned 10 Dec 2026)
+## Release Notes belnet_v6.0.1 (10 Dec 2026)
 
 </div>
 <div class="card-body" markdown="1">

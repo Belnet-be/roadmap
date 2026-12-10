@@ -187,5 +187,23 @@ The same is true for lifecycle stages, for which the default list is:
 * Finalized
 * Archived
 
+## How do I open a support request from Belnet?
+Only registered DMP contact persons (DMP_CP) in each member institution can open tickets. If another user tries to use a ticket, the DMP_CP of the corresponding institution will be looped in. 
+There are several options to open a ticket: 
+
+**Option 1:** via the Belnet portal (my.belnet.be) – DMP_CPs can log in via their organisation email to the Belnet portal. When they enter their email, they should see their organisation appear in the field like this:
+
+![Belnet federation page](/belnet/help/admin_guide/belnet_federation.png){:.img-fluid width="472"}
+
+If you try it out and your organisation shows, it means that you are a DMP_CP. If nothing shows, it means you don’t have a role in the Belnet CRM and cannot access the portal, so you have to choose another option.  
+ 
+Once you are in the portal, you will see a widget under My profile called My last tickets, on the right there is a button to create a new ticket. Alternatively, you go to the “Contact” page and fill out the same exact form you will get when you click to create a new ticket. In the form, you get to choose whether you have a technical question or an administrative one, so your question is immediately routed to either Business Desk (admin support) or Operations Desk (tech support).
+
+![My last tickets](/belnet/help/admin_guide/my_last_tickets.jpg){:.img-fluid width="472"}
+
+**Option 2:** by mailing to either techsupport@belnet.be for technical questions (e.g. issues logging in, template questions, ..), or to adminsupport@belnet.be for administrative questions (e.g. adding another person as DMP_CP). The email will automatically create a “Case” in Belnet’s internal ticketing tool . **Once it’s been turned into a ticket AND if the sender is a registered contact, they will receive an automated confirmation email from Belnet Support.** If the sender is not a DMP_CP, they will not get a confirmation email but will be notified that they need to get in touch with their DMP_CP.
+
+**Option 3:** by using the contact form on dmponline.be in the “Contact Us” link at the bottom. This will route the question directly to adminsupport@belnet.be and enter the flow stated above.
+
 *[GDPR]: General Data Protection Regulation
 *[DMP]: Data Management Plan
